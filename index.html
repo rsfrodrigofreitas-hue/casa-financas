@@ -1,0 +1,622 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Casa Finanças 🏠</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600;700&family=Fraunces:ital,wght@0,300;0,600;1,300&display=swap" rel="stylesheet">
+<style>
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:'DM Sans',sans-serif;background:#0f0f13;min-height:100vh;color:#e8e6f0}
+  ::-webkit-scrollbar{width:4px}::-webkit-scrollbar-track{background:#1a1a24}::-webkit-scrollbar-thumb{background:#3d3a52;border-radius:2px}
+  input,select{background:#1e1e2a;border:1px solid #2e2e3e;color:#e8e6f0;padding:10px 14px;border-radius:10px;width:100%;font-family:inherit;font-size:14px;outline:none;transition:border .2s}
+  input:focus,select:focus{border-color:#a78bfa}
+  input::placeholder{color:#5a5870}
+  select option{background:#1e1e2a}
+  button{cursor:pointer;font-family:inherit;transition:all .2s}
+  .card{background:#16161f;border:1px solid #24243a;border-radius:16px;padding:20px}
+  @keyframes fadeIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+  @keyframes spin{to{transform:rotate(360deg)}}
+  @keyframes pulse{0%,100%{opacity:1}50%{opacity:.4}}
+  .fade-in{animation:fadeIn .3s ease both}
+  .row-item:hover{background:#1e1e2a!important}
+  .tab-btn{border:none;background:transparent;color:#6b6885;padding:10px 14px;border-radius:10px;font-size:13px;font-weight:500;display:flex;align-items:center;gap:6px;white-space:nowrap}
+  .tab-btn.active{background:#252535;color:#e8e6f0}
+  .tab-btn:hover:not(.active){color:#a0a0bc}
+  .modal-overlay{position:fixed;inset:0;background:rgba(0,0,0,.8);display:flex;align-items:center;justify-content:center;z-index:100;padding:20px;overflow-y:auto}
+  .modal-box{background:#16161f;border:1px solid #2e2e3e;border-radius:20px;padding:24px;width:100%;max-width:460px;max-height:92vh;overflow-y:auto}
+  .grid-2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  .grid-3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px}
+  .grid-4{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}
+  .fl{font-size:12px;color:#6b6885;display:block;margin-bottom:4px}
+  .btn-ghost{background:#252535;border:none;color:#9992b0;padding:6px 10px;border-radius:8px;font-size:12px}
+  .btn-danger{background:#2a1a1a;border:none;color:#f87171;padding:6px 10px;border-radius:8px;font-size:12px}
+  #chat-messages{overflow-y:auto;display:flex;flex-direction:column;gap:10px;margin-bottom:12px;min-height:180px;max-height:340px}
+  .bubble-user{max-width:78%;padding:10px 14px;border-radius:14px 14px 4px 14px;background:linear-gradient(135deg,#4c3d8a,#3d5a8a);font-size:13px;line-height:1.6;color:#e8e6f0;white-space:pre-wrap;align-self:flex-end}
+  .bubble-ai{max-width:78%;padding:10px 14px;border-radius:14px 14px 14px 4px;background:#1e1e2a;border:1px solid #2e2e3e;font-size:13px;line-height:1.6;color:#e8e6f0;white-space:pre-wrap}
+  .chip{background:#1e1e2a;border:1px solid #2e2e3e;color:#a0a0bc;padding:7px 12px;border-radius:20px;font-size:12px;cursor:pointer;transition:all .2s}
+  .chip:hover{border-color:#a78bfa;color:#e8e6f0}
+  #months-nav{display:flex;gap:6px;overflow-x:auto;padding-bottom:4px}
+  .month-chip{background:#1e1e2a;border:1px solid #2e2e3e;color:#6b6885;padding:6px 14px;border-radius:20px;font-size:12px;cursor:pointer;white-space:nowrap;flex-shrink:0}
+  .month-chip.active{background:#252535;border-color:#a78bfa;color:#e8e6f0}
+  #fullscreen{position:fixed;inset:0;background:#0f0f13;z-index:300;display:flex;align-items:center;justify-content:center;padding:20px}
+  .setup-box{background:#16161f;border:1px solid #2e2e3e;border-radius:24px;padding:32px;width:100%;max-width:520px;max-height:92vh;overflow-y:auto}
+  .sync-dot{width:8px;height:8px;border-radius:50%;display:inline-block;margin-right:5px;flex-shrink:0}
+  .dot-ok{background:#4ade80}
+  .dot-saving{background:#fbbf24;animation:pulse 1s infinite}
+  .dot-err{background:#f87171}
+  .step-badge{width:22px;height:22px;border-radius:50%;background:linear-gradient(135deg,#a78bfa,#60a5fa);display:inline-flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;flex-shrink:0}
+  #app{max-width:900px;margin:0 auto;padding:20px 20px 80px}
+  @media(max-width:600px){
+    .tab-btn span.label{display:none}
+    .grid-3{grid-template-columns:1fr 1fr}
+    .grid-4{grid-template-columns:1fr 1fr}
+  }
+</style>
+</head>
+<body>
+
+<!-- Full screen: loading / setup -->
+<div id="fullscreen">
+  <div id="loading-view" style="text-align:center">
+    <div style="font-size:48px;margin-bottom:12px">🏠</div>
+    <div style="font-family:'Fraunces',serif;font-size:22px;font-weight:600;margin-bottom:8px">Casa Finanças</div>
+    <div style="color:#6b6885;font-size:13px"><span style="display:inline-block;animation:spin 1s linear infinite">⟳</span> Carregando...</div>
+  </div>
+
+  <div id="setup-view" class="setup-box fade-in" style="display:none">
+    <div style="text-align:center;margin-bottom:24px">
+      <div style="font-size:40px;margin-bottom:8px">☁️</div>
+      <div style="font-family:'Fraunces',serif;font-size:22px;font-weight:600;margin-bottom:6px">Configurar Nuvem</div>
+      <div style="color:#6b6885;font-size:13px;line-height:1.6">Use um GitHub Gist como banco de dados gratuito.<br>Siga os passos abaixo — leva menos de 3 minutos.</div>
+    </div>
+
+    <!-- Steps -->
+    <div style="display:flex;flex-direction:column;gap:14px;margin-bottom:22px">
+
+      <div style="background:#1a1f2e;border:1px solid #2a3a5a;border-radius:12px;padding:14px">
+        <div style="display:flex;align-items:flex-start;gap:10px;margin-bottom:8px">
+          <span class="step-badge">1</span>
+          <div>
+            <div style="font-size:13px;font-weight:600;color:#c4bfda">Criar um GitHub Gist</div>
+            <div style="font-size:12px;color:#6b7a9a;margin-top:3px;line-height:1.6">
+              Acesse <a href="https://gist.github.com" target="_blank" style="color:#a78bfa">gist.github.com</a> (faça login ou crie conta) →
+              No campo <b>Filename</b> escreva <code style="background:#252535;padding:1px 5px;border-radius:4px">casa-financas.json</code> →
+              No conteúdo escreva <code style="background:#252535;padding:1px 5px;border-radius:4px">{}</code> →
+              Clique <b>"Create secret gist"</b>
+            </div>
+          </div>
+        </div>
+        <div>
+          <label class="fl">Cole aqui a URL do Gist criado</label>
+          <input id="s-gist-url" placeholder="https://gist.github.com/seu-usuario/abc123...">
+        </div>
+      </div>
+
+      <div style="background:#1a1f2e;border:1px solid #2a3a5a;border-radius:12px;padding:14px">
+        <div style="display:flex;align-items:flex-start;gap:10px;margin-bottom:8px">
+          <span class="step-badge">2</span>
+          <div>
+            <div style="font-size:13px;font-weight:600;color:#c4bfda">Criar um Token de Acesso</div>
+            <div style="font-size:12px;color:#6b7a9a;margin-top:3px;line-height:1.6">
+              Acesse <a href="https://github.com/settings/tokens/new" target="_blank" style="color:#a78bfa">github.com/settings/tokens/new</a> →
+              Em <b>Note</b> escreva "casa-financas" →
+              Marque apenas <b>✅ gist</b> →
+              Clique <b>"Generate token"</b> e copie o token (começa com <code style="background:#252535;padding:1px 5px;border-radius:4px">ghp_</code>)
+            </div>
+          </div>
+        </div>
+        <div>
+          <label class="fl">Cole seu token aqui <span style="color:#5a5870">(fica salvo só neste navegador)</span></label>
+          <input id="s-token" type="password" placeholder="ghp_...">
+        </div>
+      </div>
+
+      <div style="background:#1a1f2e;border:1px solid #2a3a5a;border-radius:12px;padding:14px">
+        <div style="display:flex;align-items:center;gap:10px;margin-bottom:10px">
+          <span class="step-badge">3</span>
+          <div style="font-size:13px;font-weight:600;color:#c4bfda">Suas informações pessoais</div>
+        </div>
+        <div style="display:flex;flex-direction:column;gap:10px">
+          <div class="grid-2">
+            <div><label class="fl">Seu nome</label><input id="s-name1" placeholder="Ex: João"></div>
+            <div><label class="fl">Nome do cônjuge</label><input id="s-name2" placeholder="Ex: Maria"></div>
+          </div>
+          <div>
+            <label class="fl">Chave API Anthropic — para a IA <span style="color:#5a5870">(opcional)</span></label>
+            <input id="s-apikey" type="password" placeholder="sk-ant-...">
+            <div style="font-size:11px;color:#5a5870;margin-top:3px">Obtenha em <a href="https://console.anthropic.com" target="_blank" style="color:#a78bfa">console.anthropic.com</a></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <button onclick="saveSetup()" style="width:100%;background:linear-gradient(135deg,#a78bfa,#60a5fa);color:#fff;border:none;padding:14px;border-radius:14px;font-size:15px;font-weight:700">Conectar e Começar →</button>
+    <div id="setup-err" style="color:#f87171;font-size:12px;text-align:center;margin-top:10px;display:none"></div>
+    <div style="margin-top:14px;font-size:11px;color:#5a5870;text-align:center;line-height:1.6">
+      🔒 Seu token e chave API ficam <b>apenas neste navegador</b>.<br>
+      Os dados financeiros ficam no seu Gist privado no GitHub.
+    </div>
+  </div>
+</div>
+
+<!-- Main App -->
+<div id="main-app" style="display:none">
+  <div style="background:#13131c;border-bottom:1px solid #1e1e2e;padding:0 20px;position:sticky;top:0;z-index:50">
+    <div style="max-width:900px;margin:0 auto;display:flex;align-items:center;justify-content:space-between;height:60px;gap:8px">
+      <div style="display:flex;align-items:center;gap:10px;min-width:0">
+        <div style="width:34px;height:34px;background:linear-gradient(135deg,#a78bfa,#60a5fa);border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:18px;flex-shrink:0">🏠</div>
+        <div style="min-width:0">
+          <div style="font-family:'Fraunces',serif;font-weight:600;font-size:17px;line-height:1">Casa Finanças</div>
+          <div style="font-size:11px;color:#5a5870;margin-top:2px;display:flex;align-items:center;gap:4px">
+            <span class="sync-dot dot-ok" id="sync-dot"></span>
+            <span id="sync-label">Sincronizado</span>
+          </div>
+        </div>
+      </div>
+      <div style="display:flex;align-items:center;gap:6px;flex-shrink:0">
+        <select id="sel-mes" onchange="changePeriod()" style="width:auto;padding:6px 10px;font-size:12px"></select>
+        <input id="sel-ano" type="number" onchange="changePeriod()" style="width:76px;padding:6px 8px;font-size:12px">
+        <button onclick="showSettings()" style="background:#1e1e2a;border:1px solid #2e2e3e;color:#9992b0;padding:7px 10px;border-radius:8px;font-size:14px">⚙️</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="app">
+    <div class="grid-4" style="margin-bottom:16px" id="summary-cards"></div>
+    <div class="card" style="margin-bottom:16px" id="progress-bar"></div>
+    <div style="margin-bottom:16px">
+      <div style="font-size:11px;color:#5a5870;margin-bottom:6px">📅 Histórico de meses</div>
+      <div id="months-nav"></div>
+    </div>
+    <div style="display:flex;gap:4px;margin-bottom:20px;background:#13131c;padding:6px;border-radius:14px;border:1px solid #1e1e2e;overflow-x:auto">
+      <button class="tab-btn active" onclick="setTab('dashboard')" id="tab-dashboard">📊 <span class="label">Visão Geral</span></button>
+      <button class="tab-btn" onclick="setTab('fixas')" id="tab-fixas">📌 <span class="label">Fixas</span></button>
+      <button class="tab-btn" onclick="setTab('variaveis')" id="tab-variaveis">💳 <span class="label">Variáveis</span></button>
+      <button class="tab-btn" onclick="setTab('dividas')" id="tab-dividas">🔴 <span class="label">Dívidas SPC</span></button>
+      <button class="tab-btn" onclick="setTab('ia')" id="tab-ia">🤖 <span class="label">Consultora IA</span></button>
+    </div>
+    <div id="tab-content"></div>
+  </div>
+</div>
+
+<!-- Item Modal -->
+<div class="modal-overlay" id="modal" style="display:none" onclick="if(event.target===this)closeModal()">
+  <div class="modal-box fade-in" id="modal-content"></div>
+</div>
+
+<!-- Settings Modal -->
+<div class="modal-overlay" id="settings-modal" style="display:none" onclick="if(event.target===this)closeSettings()">
+  <div class="modal-box fade-in">
+    <div style="font-family:'Fraunces',serif;font-weight:600;font-size:16px;margin-bottom:18px">⚙️ Configurações</div>
+    <div style="display:flex;flex-direction:column;gap:12px">
+      <div class="grid-2">
+        <div><label class="fl">Seu nome</label><input id="cfg-n1"></div>
+        <div><label class="fl">Nome cônjuge</label><input id="cfg-n2"></div>
+      </div>
+      <div><label class="fl">Chave API Anthropic (IA)</label><input id="cfg-api" type="password" placeholder="sk-ant-..."></div>
+      <div><label class="fl">GitHub Token <span style="color:#5a5870">(para salvar na nuvem)</span></label><input id="cfg-token" type="password" placeholder="ghp_..."></div>
+      <div style="border-top:1px solid #24243a;padding-top:12px">
+        <div style="font-size:12px;color:#6b6885;margin-bottom:6px">🔗 Gist URL</div>
+        <div style="background:#1e1e2a;border-radius:8px;padding:10px;font-size:11px;color:#5a5870;word-break:break-all" id="cfg-gist-info"></div>
+        <button onclick="resetSetup()" style="margin-top:8px;width:100%;background:#2a1a1a;border:1px solid #3a2020;color:#f87171;padding:8px;border-radius:8px;font-size:11px;font-weight:600">🔄 Reconfigurar nuvem</button>
+      </div>
+      <div style="border-top:1px solid #24243a;padding-top:12px">
+        <button onclick="clearMonth()" style="width:100%;background:#2a1a1a;border:1px solid #3a2020;color:#f87171;padding:10px;border-radius:10px;font-size:12px;font-weight:600">🗑️ Limpar mês atual</button>
+      </div>
+    </div>
+    <div style="display:flex;gap:10px;margin-top:18px">
+      <button onclick="closeSettings()" style="flex:1;background:#252535;border:none;color:#9992b0;padding:12px;border-radius:12px;font-weight:600">Cancelar</button>
+      <button onclick="saveSettings()" style="flex:1;background:linear-gradient(135deg,#a78bfa,#60a5fa);border:none;color:#fff;padding:12px;border-radius:12px;font-weight:600">Salvar</button>
+    </div>
+  </div>
+</div>
+
+<script>
+const MESES=["Janeiro","Fevereiro","Março","Abril","Maio","Junho","Julho","Agosto","Setembro","Outubro","Novembro","Dezembro"];
+const CAT_FIXAS=["Aluguel/Financiamento","Condomínio","IPTU","Escola/Faculdade","Plano de Saúde","Internet","Telefone","Streaming","Energia","Água","Gás","Seguro","Outro"];
+const CAT_VAR=["Alimentação","Supermercado","Restaurante","Transporte","Combustível","Lazer","Roupas","Saúde/Farmácia","Beleza","Presente","Viagem","Outro"];
+const CAT_DIV=["Empréstimo Pessoal","Cartão de Crédito","Financiamento","Cheque Especial","Crediário","Outro"];
+
+// Cloud data (stored in Gist)
+let cloud = { months: {}, config: { name1:"Titular", name2:"Cônjuge" } };
+// Local only (never sent to Gist)
+let local = { token:"", gistId:"", apikey:"", name1:"Titular", name2:"Cônjuge" };
+
+let state = { mes: new Date().getMonth(), ano: new Date().getFullYear() };
+let currentTab = "dashboard";
+let modalType = null;
+let modalForm = {};
+let aiLoading = false;
+let saveTimer = null;
+
+function uid(){ return Date.now().toString(36)+Math.random().toString(36).slice(2,6); }
+function brl(v){ return Number(v||0).toLocaleString("pt-BR",{style:"currency",currency:"BRL"}); }
+function monthKey(){ return `${state.ano}-${String(state.mes+1).padStart(2,"0")}`; }
+function escH(s){ return String(s||"").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;"); }
+function escA(s){ return String(s||"").replace(/"/g,"&quot;").replace(/'/g,"&#39;"); }
+
+function curMonth(){
+  if(!cloud.months[monthKey()]) cloud.months[monthKey()]={renda:{titular:0,conjuge:0,outros:0},fixas:[],variaveis:[],dividas:[],chatHistory:[]};
+  return cloud.months[monthKey()];
+}
+
+// ---- Sync status ----
+function syncStatus(s){
+  const dot=document.getElementById("sync-dot");
+  const lbl=document.getElementById("sync-label");
+  if(!dot)return;
+  dot.className="sync-dot "+(s==="ok"?"dot-ok":s==="saving"?"dot-saving":"dot-err");
+  lbl.textContent=s==="ok"?"Sincronizado ☁️":s==="saving"?"Salvando...":"Erro — verifique o token";
+}
+
+// ---- GitHub Gist API ----
+async function gistLoad(){
+  try{
+    const r=await fetch(`https://api.github.com/gists/${local.gistId}`,{headers:{Authorization:`token ${local.token}`,"Accept":"application/vnd.github.v3+json"}});
+    if(!r.ok) throw new Error("Token ou Gist inválido");
+    const j=await r.json();
+    const content=j.files?.["casa-financas.json"]?.content||"{}";
+    const parsed=JSON.parse(content);
+    if(parsed.months) cloud.months=parsed.months;
+    if(parsed.config) cloud.config=parsed.config;
+    // Sync names from cloud to local display
+    if(cloud.config.name1) local.name1=cloud.config.name1;
+    if(cloud.config.name2) local.name2=cloud.config.name2;
+    return true;
+  }catch(e){ syncStatus("err"); return false; }
+}
+
+async function gistSave(){
+  syncStatus("saving");
+  cloud.config={name1:local.name1,name2:local.name2,updatedAt:Date.now()};
+  try{
+    const r=await fetch(`https://api.github.com/gists/${local.gistId}`,{
+      method:"PATCH",
+      headers:{Authorization:`token ${local.token}`,"Accept":"application/vnd.github.v3+json","Content-Type":"application/json"},
+      body:JSON.stringify({files:{"casa-financas.json":{content:JSON.stringify(cloud,null,2)}}})
+    });
+    if(!r.ok) throw new Error();
+    syncStatus("ok");
+  }catch(e){ syncStatus("err"); }
+}
+
+function debounceSave(){
+  syncStatus("saving");
+  clearTimeout(saveTimer);
+  saveTimer=setTimeout(gistSave,1200);
+}
+
+// ---- Init ----
+function init(){
+  const raw=localStorage.getItem("casa-gist-local");
+  if(raw){
+    try{ Object.assign(local,JSON.parse(raw)); }catch{}
+  }
+  if(!local.gistId||!local.token){
+    showSetup();
+  } else {
+    bootApp();
+  }
+}
+
+function showSetup(){
+  document.getElementById("loading-view").style.display="none";
+  document.getElementById("setup-view").style.display="block";
+}
+
+async function bootApp(){
+  const ok=await gistLoad();
+  document.getElementById("fullscreen").style.display="none";
+  document.getElementById("main-app").style.display="block";
+  const sel=document.getElementById("sel-mes");
+  if(sel.options.length===0) MESES.forEach((m,i)=>{const o=document.createElement("option");o.value=i;o.textContent=m;sel.appendChild(o);});
+  sel.value=state.mes;
+  document.getElementById("sel-ano").value=state.ano;
+  renderAll();
+  if(ok) syncStatus("ok"); else syncStatus("err");
+}
+
+window.saveSetup=async function(){
+  const gistUrl=document.getElementById("s-gist-url").value.trim();
+  const token=document.getElementById("s-token").value.trim();
+  const name1=document.getElementById("s-name1").value.trim();
+  const name2=document.getElementById("s-name2").value.trim();
+  const apikey=document.getElementById("s-apikey").value.trim();
+  const errEl=document.getElementById("setup-err");
+  errEl.style.display="none";
+
+  // Extract gist ID from URL
+  const match=gistUrl.match(/gist\.github\.com\/[^/]+\/([a-f0-9]+)/i)||gistUrl.match(/([a-f0-9]{20,})/);
+  if(!match||!token){ errEl.style.display="block"; errEl.textContent="❌ Preencha a URL do Gist e o Token."; return; }
+
+  local.gistId=match[1];
+  local.token=token;
+  local.name1=name1||"Titular";
+  local.name2=name2||"Cônjuge";
+  local.apikey=apikey;
+  localStorage.setItem("casa-gist-local",JSON.stringify(local));
+
+  errEl.style.display="block"; errEl.style.color="#fbbf24"; errEl.textContent="⟳ Testando conexão...";
+  const ok=await gistLoad();
+  if(!ok){ errEl.style.display="block"; errEl.style.color="#f87171"; errEl.textContent="❌ Não foi possível conectar. Verifique o Gist URL e o Token."; return; }
+  await bootApp();
+};
+
+// ---- Totals ----
+function totals(){
+  const d=curMonth();
+  const r=Object.values(d.renda||{}).reduce((a,b)=>a+Number(b||0),0);
+  const f=(d.fixas||[]).reduce((a,b)=>a+Number(b.valor||0),0);
+  const v=(d.variaveis||[]).reduce((a,b)=>a+Number(b.valor||0),0);
+  const dv=(d.dividas||[]).reduce((a,b)=>a+Number(b.parcela||0),0);
+  const g=f+v+dv;
+  return{renda:r,fixas:f,variaveis:v,dividas:dv,gastos:g,saldo:r-g,pct:r>0?(g/r)*100:0};
+}
+
+// ---- Render ----
+function renderAll(){ renderSummary(); renderMonthsNav(); renderTabContent(); }
+
+function renderSummary(){
+  const t=totals();
+  const sc=t.saldo>=0?"#4ade80":"#f87171";
+  const pc=t.pct>90?"#f87171":t.pct>70?"#fbbf24":"#4ade80";
+  document.getElementById("summary-cards").innerHTML=[
+    {l:"Renda Total",v:brl(t.renda),c:"#60a5fa",i:"💰"},
+    {l:"Total Gastos",v:brl(t.gastos),c:"#f87171",i:"📤"},
+    {l:"Saldo Livre",v:brl(t.saldo),c:sc,i:t.saldo>=0?"✅":"⚠️"},
+    {l:"Comprometido",v:t.pct.toFixed(0)+"%",c:pc,i:"📊"},
+  ].map(c=>`<div class="card" style="text-align:center"><div style="font-size:22px;margin-bottom:6px">${c.i}</div><div style="font-size:18px;font-weight:700;color:${c.c};font-family:'Fraunces',serif">${c.v}</div><div style="font-size:11px;color:#6b6885;margin-top:4px">${c.l}</div></div>`).join("");
+  const pc2=t.pct>90?"#f87171":t.pct>70?"#fbbf24":"#4ade80";
+  document.getElementById("progress-bar").innerHTML=`
+    <div style="display:flex;justify-content:space-between;margin-bottom:10px;font-size:13px">
+      <span style="color:#9992b0">Comprometimento — ${MESES[state.mes]} ${state.ano}</span>
+      <span style="color:${pc2};font-weight:600">${t.pct.toFixed(1)}%</span>
+    </div>
+    <div style="height:8px;background:#1e1e2a;border-radius:4px;overflow:hidden">
+      <div style="height:100%;width:${Math.min(t.pct,100)}%;background:linear-gradient(90deg,#4ade80,${pc2});border-radius:4px;transition:width .5s ease"></div>
+    </div>
+    <div style="display:flex;justify-content:space-between;margin-top:8px;font-size:11px;color:#5a5870">
+      <span>Fixas: ${brl(t.fixas)}</span><span>Variáveis: ${brl(t.variaveis)}</span><span>Dívidas: ${brl(t.dividas)}</span>
+    </div>`;
+}
+
+function renderMonthsNav(){
+  const nav=document.getElementById("months-nav"); nav.innerHTML="";
+  const ck=monthKey();
+  const keys=[...new Set([...Object.keys(cloud.months),ck])].sort();
+  keys.forEach(k=>{
+    const[y,m]=k.split("-");
+    const chip=document.createElement("button");
+    chip.className="month-chip"+(k===ck?" active":"");
+    chip.textContent=`${MESES[parseInt(m)-1].slice(0,3)} ${y}`;
+    chip.onclick=()=>{state.ano=parseInt(y);state.mes=parseInt(m)-1;document.getElementById("sel-mes").value=state.mes;document.getElementById("sel-ano").value=state.ano;renderAll();};
+    nav.appendChild(chip);
+  });
+}
+
+function setTab(t){
+  currentTab=t;
+  document.querySelectorAll(".tab-btn").forEach(b=>b.classList.remove("active"));
+  document.getElementById("tab-"+t).classList.add("active");
+  renderTabContent();
+}
+
+function renderTabContent(){
+  const el=document.getElementById("tab-content");
+  const t=totals();
+  const d=curMonth();
+  if(currentTab==="dashboard"){
+    const diag=t.pct>90?"⚠️ Situação crítica! Mais de 90% comprometido. Consulte a IA.":t.pct>70?"🟡 Atenção! Mais de 70% comprometido.":t.pct>50?"🔵 Controlado, mas pode melhorar. Tente guardar 20%.":t.renda===0?"💡 Comece cadastrando a renda abaixo.":"🟢 Boa situação! Use a IA para otimizar.";
+    el.innerHTML=`<div class="fade-in">
+      <div class="card" style="margin-bottom:16px">
+        <div style="font-weight:600;margin-bottom:14px;font-size:14px">💰 Renda de ${MESES[state.mes]} ${state.ano}</div>
+        <div class="grid-3">${[["titular",local.name1],["conjuge",local.name2],["outros","Outros"]].map(([k,l])=>`<div><label class="fl">${l}</label><input type="number" value="${d.renda&&d.renda[k]||""}" placeholder="0,00" oninput="setRenda('${k}',this.value)"></div>`).join("")}</div>
+      </div>
+      <div class="grid-3" style="margin-bottom:16px">${[
+        {l:"Despesas Fixas",total:t.fixas,items:d.fixas||[],i:"📌",c:"#818cf8",tab:"fixas"},
+        {l:"Despesas Variáveis",total:t.variaveis,items:d.variaveis||[],i:"💳",c:"#fb923c",tab:"variaveis"},
+        {l:"Dívidas/SPC",total:t.dividas,items:d.dividas||[],i:"🔴",c:"#f87171",tab:"dividas"},
+      ].map(s=>`<div class="card" style="text-align:center;cursor:pointer" onclick="setTab('${s.tab}')"><div style="font-size:22px;margin-bottom:4px">${s.i}</div><div style="font-size:16px;font-weight:700;color:${s.c};font-family:'Fraunces',serif">${brl(s.total)}</div><div style="font-size:11px;color:#6b6885;margin:4px 0 8px">${s.l}</div><div style="font-size:11px;color:#5a5870">${s.items.length} ${s.items.length===1?"item":"itens"}</div></div>`).join("")}</div>
+      <div style="background:linear-gradient(135deg,#1e1525,#151e2a);border:1px solid #3d2a5a;border-radius:14px;padding:16px">
+        <div style="font-size:12px;color:#a78bfa;font-weight:600;margin-bottom:6px">✨ Diagnóstico Rápido</div>
+        <div style="font-size:13px;color:#c4bfda;line-height:1.6">${diag} <button onclick="setTab('ia')" style="color:#a78bfa;background:none;border:none;font-size:13px;text-decoration:underline;cursor:pointer">Consultar IA →</button></div>
+      </div>
+    </div>`;
+  }else if(currentTab==="fixas"){
+    el.innerHTML=`<div class="fade-in">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px">
+        <div style="font-size:14px;color:#9992b0">${(d.fixas||[]).length} itens · <span style="color:#818cf8;font-weight:600">${brl(t.fixas)}</span></div>
+        <button onclick="openModal('fixa')" style="background:linear-gradient(135deg,#818cf8,#60a5fa);color:#fff;border:none;padding:10px 18px;border-radius:10px;font-size:13px;font-weight:600">+ Adicionar</button>
+      </div>
+      ${!(d.fixas&&d.fixas.length)?`<div style="text-align:center;padding:40px;color:#5a5870">Nenhuma despesa fixa cadastrada.</div>`:""}
+      ${(d.fixas||[]).map(item=>`<div class="row-item" style="background:#16161f;border:1px solid #24243a;border-radius:12px;padding:12px 16px;margin-bottom:8px;display:flex;align-items:center;justify-content:space-between"><div><div style="font-weight:600;font-size:14px">${escH(item.nome)}</div><div style="font-size:11px;color:#6b6885;margin-top:2px">${escH(item.categoria||"")}${item.responsavel?` · ${escH(item.responsavel)}`:""}</div></div><div style="display:flex;align-items:center;gap:10px"><div style="font-weight:700;color:#818cf8;font-family:'Fraunces',serif">${brl(item.valor)}</div><button class="btn-ghost" onclick="openModal('fixa','${item.id}')">✏️</button><button class="btn-danger" onclick="deleteItem('fixa','${item.id}')">🗑️</button></div></div>`).join("")}
+    </div>`;
+  }else if(currentTab==="variaveis"){
+    el.innerHTML=`<div class="fade-in">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px">
+        <div style="font-size:14px;color:#9992b0">${(d.variaveis||[]).length} itens · <span style="color:#fb923c;font-weight:600">${brl(t.variaveis)}</span></div>
+        <button onclick="openModal('var')" style="background:linear-gradient(135deg,#fb923c,#f59e0b);color:#fff;border:none;padding:10px 18px;border-radius:10px;font-size:13px;font-weight:600">+ Adicionar</button>
+      </div>
+      ${!(d.variaveis&&d.variaveis.length)?`<div style="text-align:center;padding:40px;color:#5a5870">Nenhuma despesa variável cadastrada.</div>`:""}
+      ${(d.variaveis||[]).map(item=>`<div class="row-item" style="background:#16161f;border:1px solid #24243a;border-radius:12px;padding:12px 16px;margin-bottom:8px;display:flex;align-items:center;justify-content:space-between"><div><div style="font-weight:600;font-size:14px">${escH(item.nome)}</div><div style="font-size:11px;color:#6b6885;margin-top:2px">${escH(item.categoria||"")}${item.responsavel?` · ${escH(item.responsavel)}`:""} ${item.data?`· ${escH(item.data)}`:""}</div></div><div style="display:flex;align-items:center;gap:10px"><div style="font-weight:700;color:#fb923c;font-family:'Fraunces',serif">${brl(item.valor)}</div><button class="btn-ghost" onclick="openModal('var','${item.id}')">✏️</button><button class="btn-danger" onclick="deleteItem('var','${item.id}')">🗑️</button></div></div>`).join("")}
+    </div>`;
+  }else if(currentTab==="dividas"){
+    el.innerHTML=`<div class="fade-in">
+      <div style="background:#1c1215;border:1px solid #3a2020;border-radius:12px;padding:12px;margin-bottom:14px;font-size:12px;color:#c4a0a0">🔴 Registre dívidas no SPC/Serasa, parcelamentos e empréstimos.</div>
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px">
+        <div style="font-size:14px;color:#9992b0">${(d.dividas||[]).length} dívidas · <span style="color:#f87171;font-weight:600">${brl(t.dividas)}/mês</span></div>
+        <button onclick="openModal('divida')" style="background:linear-gradient(135deg,#f87171,#ec4899);color:#fff;border:none;padding:10px 18px;border-radius:10px;font-size:13px;font-weight:600">+ Adicionar</button>
+      </div>
+      ${!(d.dividas&&d.dividas.length)?`<div style="text-align:center;padding:40px;color:#5a5870">Nenhuma dívida cadastrada. 🎉</div>`:""}
+      ${(d.dividas||[]).map(item=>`<div class="row-item" style="background:#16161f;border:1px solid #2e1f1f;border-radius:12px;padding:14px 16px;margin-bottom:8px;display:flex;align-items:center;justify-content:space-between"><div><div style="font-weight:600;font-size:14px;display:flex;align-items:center;gap:8px">${escH(item.nome)}${item.spc?`<span style="background:#3a1818;color:#f87171;padding:2px 7px;border-radius:20px;font-size:10px;font-weight:700">SPC/Serasa</span>`:""}</div><div style="font-size:11px;color:#6b6885;margin-top:2px">${item.credor?`Credor: ${escH(item.credor)}`:""}${item.parcelas_restantes?` · ${item.parcelas_restantes}x restantes`:""}${item.vencimento?` · Vence: ${escH(item.vencimento)}`:""}</div></div><div style="display:flex;align-items:center;gap:10px"><div style="text-align:right"><div style="font-weight:700;color:#f87171;font-family:'Fraunces',serif">${brl(item.parcela)}/mês</div>${item.total?`<div style="font-size:11px;color:#6b6885">Total: ${brl(item.total)}</div>`:""}</div><button class="btn-ghost" onclick="openModal('divida','${item.id}')">✏️</button><button class="btn-danger" onclick="deleteItem('divida','${item.id}')">🗑️</button></div></div>`).join("")}
+    </div>`;
+  }else if(currentTab==="ia"){
+    const history=d.chatHistory||[];
+    const sugs=["Analise minha situação financeira","Como quitar minhas dívidas mais rápido?","Como começar a poupar?","Em quais gastos posso cortar?"];
+    el.innerHTML=`<div class="fade-in" style="display:flex;flex-direction:column">
+      <div style="background:linear-gradient(135deg,#1e1525,#151e2a);border:1px solid #3d2a5a;border-radius:14px;padding:14px;margin-bottom:14px;display:flex;align-items:center;gap:10px">
+        <div style="width:40px;height:40px;background:linear-gradient(135deg,#a78bfa,#60a5fa);border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:20px;flex-shrink:0">🤖</div>
+        <div><div style="font-weight:600;font-size:14px">Consultora Financeira IA</div><div style="font-size:12px;color:#7c6fa0;margin-top:2px">Analisa seus dados em tempo real</div></div>
+      </div>
+      ${!local.apikey?`<div style="background:#1e1e2a;border:1px solid #3d3a2a;border-radius:12px;padding:14px;font-size:13px;color:#c4bfda;margin-bottom:14px">⚠️ Chave API não configurada. <button onclick="showSettings()" style="color:#a78bfa;background:none;border:none;text-decoration:underline;cursor:pointer">Configure em ⚙️</button></div>`:""}
+      ${history.length===0?`<div style="display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px">${sugs.map(s=>`<button class="chip" onclick="sendAI(${JSON.stringify(s)})">${escH(s)}</button>`).join("")}</div>`:""}
+      <div id="chat-messages">${history.map(msg=>`<div style="display:flex;justify-content:${msg.role==="user"?"flex-end":"flex-start"};align-items:flex-end;gap:8px">${msg.role==="assistant"?`<div style="width:28px;height:28px;background:linear-gradient(135deg,#a78bfa,#60a5fa);border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:14px;flex-shrink:0">🤖</div>`:""}<div class="${msg.role==="user"?"bubble-user":"bubble-ai"}">${escH(msg.content)}</div></div>`).join("")}${aiLoading?`<div style="display:flex;align-items:flex-end;gap:8px"><div style="width:28px;height:28px;background:linear-gradient(135deg,#a78bfa,#60a5fa);border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:14px">🤖</div><div class="bubble-ai"><span style="display:inline-block;animation:spin 1s linear infinite">⟳</span> Analisando suas finanças...</div></div>`:""}
+        <div id="chat-end"></div>
+      </div>
+      <div style="display:flex;gap:8px;margin-top:8px">
+        <input id="ai-input" placeholder="Pergunte sobre suas finanças..." onkeydown="if(event.key==='Enter'&&!event.shiftKey){sendAI(document.getElementById('ai-input').value);event.preventDefault()}">
+        <button onclick="sendAI(document.getElementById('ai-input').value)" style="background:linear-gradient(135deg,#a78bfa,#60a5fa);border:none;color:#fff;padding:10px 18px;border-radius:10px;font-weight:600;font-size:13px;white-space:nowrap">Enviar</button>
+      </div>
+    </div>`;
+    setTimeout(()=>{const e=document.getElementById("chat-end");if(e)e.scrollIntoView({behavior:"smooth"});},50);
+  }
+}
+
+// ---- Mutations ----
+function setRenda(k,v){ curMonth().renda[k]=parseFloat(v)||0; debounceSave(); renderSummary(); }
+
+function deleteItem(type,id){
+  const arr=type==="fixa"?"fixas":type==="var"?"variaveis":"dividas";
+  const d=curMonth(); if(!d[arr])return;
+  d[arr]=d[arr].filter(x=>x.id!==id);
+  debounceSave(); renderTabContent(); renderSummary();
+}
+
+function changePeriod(){
+  state.mes=parseInt(document.getElementById("sel-mes").value);
+  state.ano=parseInt(document.getElementById("sel-ano").value);
+  renderAll();
+}
+
+// ---- Modal ----
+function openModal(type,id=null){
+  modalType=type;
+  const arr=type==="fixa"?"fixas":type==="var"?"variaveis":"dividas";
+  const items=curMonth()[arr]||[];
+  modalForm=id?{...items.find(x=>x.id===id)}:{id:uid()};
+  renderModal();
+  document.getElementById("modal").style.display="flex";
+}
+function closeModal(){ document.getElementById("modal").style.display="none"; }
+
+function renderModal(){
+  const f=modalForm;
+  const isDiv=modalType==="divida";
+  const isVar=modalType==="var";
+  const cats=modalType==="fixa"?CAT_FIXAS:isVar?CAT_VAR:CAT_DIV;
+  const title=modalType==="fixa"?"📌 Despesa Fixa":isVar?"💳 Despesa Variável":"🔴 Dívida / SPC";
+  const grad=modalType==="fixa"?"linear-gradient(135deg,#818cf8,#60a5fa)":isVar?"linear-gradient(135deg,#fb923c,#f59e0b)":"linear-gradient(135deg,#f87171,#ec4899)";
+  document.getElementById("modal-content").innerHTML=`
+    <div style="font-family:'Fraunces',serif;font-weight:600;font-size:16px;margin-bottom:18px">${title}</div>
+    <div style="display:flex;flex-direction:column;gap:12px">
+      <div><label class="fl">Nome *</label><input id="f-nome" value="${escA(f.nome||"")}" placeholder="Ex: Aluguel, Netflix..."></div>
+      <div class="grid-2">
+        <div><label class="fl">${isDiv?"Parcela/mês (R$) *":"Valor (R$) *"}</label><input id="f-valor" type="number" value="${isDiv?(f.parcela||""):(f.valor||"")}" placeholder="0,00"></div>
+        <div><label class="fl">Categoria</label><select id="f-cat">${cats.map(c=>`<option value="${c}" ${f.categoria===c?"selected":""}>${c}</option>`).join("")}</select></div>
+      </div>
+      ${isDiv?`<div class="grid-2"><div><label class="fl">Total da Dívida (R$)</label><input id="f-total" type="number" value="${f.total||""}"></div><div><label class="fl">Parcelas Restantes</label><input id="f-parc" type="number" value="${f.parcelas_restantes||""}"></div></div><div class="grid-2"><div><label class="fl">Credor</label><input id="f-credor" value="${escA(f.credor||"")}"></div><div><label class="fl">Vencimento</label><input id="f-venc" value="${escA(f.vencimento||"")}" placeholder="dd/mm"></div></div><div style="display:flex;align-items:center;gap:8px"><input type="checkbox" id="f-spc" ${f.spc?"checked":""} style="width:auto"><label for="f-spc" style="font-size:13px;color:#c4bfda">Negativado no SPC/Serasa</label></div>`:""}
+      <div class="grid-2">
+        <div><label class="fl">Responsável</label><select id="f-resp"><option value="" ${!f.responsavel?"selected":""}>Ambos</option><option value="${local.name1}" ${f.responsavel===local.name1?"selected":""}>${local.name1}</option><option value="${local.name2}" ${f.responsavel===local.name2?"selected":""}>${local.name2}</option></select></div>
+        ${isVar?`<div><label class="fl">Data</label><input id="f-data" type="date" value="${escA(f.data||"")}"></div>`:""}
+        <div><label class="fl">Observação</label><input id="f-obs" value="${escA(f.obs||"")}"></div>
+      </div>
+    </div>
+    <div style="display:flex;gap:10px;margin-top:20px">
+      <button onclick="closeModal()" style="flex:1;background:#252535;border:none;color:#9992b0;padding:12px;border-radius:12px;font-weight:600">Cancelar</button>
+      <button onclick="saveModal()" style="flex:1;background:${grad};border:none;color:#fff;padding:12px;border-radius:12px;font-weight:600">Salvar</button>
+    </div>`;
+}
+
+function saveModal(){
+  const f=modalForm;
+  f.nome=document.getElementById("f-nome").value.trim();
+  f.categoria=document.getElementById("f-cat").value;
+  f.responsavel=document.getElementById("f-resp").value;
+  f.obs=document.getElementById("f-obs").value;
+  const isDiv=modalType==="divida";
+  const isVar=modalType==="var";
+  if(isDiv){
+    f.parcela=parseFloat(document.getElementById("f-valor").value)||0;
+    f.total=parseFloat(document.getElementById("f-total").value)||0;
+    f.parcelas_restantes=parseInt(document.getElementById("f-parc").value)||0;
+    f.credor=document.getElementById("f-credor").value;
+    f.vencimento=document.getElementById("f-venc").value;
+    f.spc=document.getElementById("f-spc").checked;
+  }else{
+    f.valor=parseFloat(document.getElementById("f-valor").value)||0;
+  }
+  if(isVar) f.data=document.getElementById("f-data").value;
+  if(!f.nome||(isDiv&&!f.parcela)||(!isDiv&&!f.valor)){alert("Preencha os campos obrigatórios (*)");return;}
+  const arr=modalType==="fixa"?"fixas":isVar?"variaveis":"dividas";
+  const d=curMonth();
+  if(!d[arr])d[arr]=[];
+  const idx=d[arr].findIndex(x=>x.id===f.id);
+  if(idx>=0)d[arr][idx]={...f};else d[arr].push({...f});
+  debounceSave(); closeModal(); renderTabContent(); renderSummary();
+}
+
+// ---- AI ----
+async function sendAI(message){
+  if(!message||!message.trim())return;
+  const inp=document.getElementById("ai-input");
+  if(inp)inp.value="";
+  const d=curMonth();
+  if(!d.chatHistory)d.chatHistory=[];
+  d.chatHistory.push({role:"user",content:message,ts:Date.now()});
+  aiLoading=true; renderTabContent();
+  const t=totals();
+  const sys=`Você é um consultor financeiro pessoal especializado em finanças familiares brasileiras. Responda de forma objetiva, acolhedora e prática.
+
+SITUAÇÃO FINANCEIRA (${MESES[state.mes]} ${state.ano}):
+- Família: ${local.name1} e ${local.name2}
+- Renda: ${brl(t.renda)} (${local.name1}: ${brl(d.renda.titular)}, ${local.name2}: ${brl(d.renda.conjuge)}, Outros: ${brl(d.renda.outros)})
+- Fixas: ${brl(t.fixas)} — ${(d.fixas||[]).map(f=>`${f.nome}: ${brl(f.valor)}`).join(", ")||"nenhuma"}
+- Variáveis: ${brl(t.variaveis)} — ${(d.variaveis||[]).map(v=>`${v.nome}: ${brl(v.valor)}`).join(", ")||"nenhuma"}
+- Dívidas: ${brl(t.dividas)}/mês — ${(d.dividas||[]).map(dv=>`${dv.nome}: ${brl(dv.parcela)}/mês${dv.parcelas_restantes?`, ${dv.parcelas_restantes}x restantes`:""}${dv.spc?" [SPC/Serasa]":""}`).join(", ")||"nenhuma"}
+- Saldo livre: ${brl(t.saldo)} · Comprometimento: ${t.pct.toFixed(1)}%
+Regra 50/30/20. Reserva ideal: 3-6 meses. Responda em português. Use emojis com moderação.`;
+  const hist=d.chatHistory.slice(-10).map(m=>({role:m.role==="user"?"user":"assistant",content:m.content}));
+  try{
+    const res=await fetch("https://api.anthropic.com/v1/messages",{method:"POST",headers:{"Content-Type":"application/json","x-api-key":local.apikey,"anthropic-version":"2023-06-01"},body:JSON.stringify({model:"claude-sonnet-4-20250514",max_tokens:1000,system:sys,messages:hist})});
+    const json=await res.json();
+    d.chatHistory.push({role:"assistant",content:json.content?.[0]?.text||"Tente novamente.",ts:Date.now()});
+  }catch{
+    d.chatHistory.push({role:"assistant",content:"❌ Erro ao conectar com a IA. Verifique sua chave API em ⚙️.",ts:Date.now()});
+  }
+  aiLoading=false; debounceSave(); renderTabContent();
+}
+
+// ---- Settings ----
+function showSettings(){
+  document.getElementById("cfg-n1").value=local.name1;
+  document.getElementById("cfg-n2").value=local.name2;
+  document.getElementById("cfg-api").value=local.apikey||"";
+  document.getElementById("cfg-token").value=local.token||"";
+  document.getElementById("cfg-gist-info").textContent=local.gistId?`gist.github.com/.../${local.gistId}`:"Não configurado";
+  document.getElementById("settings-modal").style.display="flex";
+}
+function closeSettings(){ document.getElementById("settings-modal").style.display="none"; }
+function saveSettings(){
+  local.name1=document.getElementById("cfg-n1").value.trim()||"Titular";
+  local.name2=document.getElementById("cfg-n2").value.trim()||"Cônjuge";
+  local.apikey=document.getElementById("cfg-api").value.trim();
+  local.token=document.getElementById("cfg-token").value.trim();
+  localStorage.setItem("casa-gist-local",JSON.stringify(local));
+  closeSettings(); renderAll(); debounceSave();
+}
+function resetSetup(){
+  if(!confirm("Remover configuração de nuvem? Você precisará reconfigurar."))return;
+  localStorage.removeItem("casa-gist-local");
+  location.reload();
+}
+function clearMonth(){
+  if(!confirm(`Limpar dados de ${MESES[state.mes]} ${state.ano}?`))return;
+  cloud.months[monthKey()]={renda:{titular:0,conjuge:0,outros:0},fixas:[],variaveis:[],dividas:[],chatHistory:[]};
+  gistSave(); closeSettings(); renderAll();
+}
+
+init();
+</script>
+</body>
+</html>
